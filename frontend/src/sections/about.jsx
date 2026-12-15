@@ -42,7 +42,7 @@ export default function About() {
           Express.js, MongoDB, SQL, Git and GitHub.
         </p>
         <div className="about-actions">
-          <a data-aos="fade-right" data-aos-delay="100" href="Shikhar_Parihar_Updated_Resume.pdf" className="resume-btn" download>
+          <a data-aos="fade-right" data-aos-delay="100" href="/Shikhar_Parihar_Updated_Resume.pdf" className="resume-btn" download="Shikhar_Parihar_Updated_Resume.pdf">
             DOWNLOAD RESUME
           </a>
           <a data-aos="fade-left" data-aos-delay="100" href="#projects" className="resume-btn projects-btn">
@@ -53,7 +53,7 @@ export default function About() {
       <div data-aos="zoom-in" data-aos-delay="100" className="about-image">
         <div className="about-orbit" aria-hidden="true">
           {orbitRings.map(({ className, skills, angleOffset }) => (
-            <div className={`about-orbit-ring about-orbit-ring-${className}`} key={className}>
+            <div className={`about-orbit-ring about-orbit-ring-${className}`} key={className}>i
               {skills.map(([name, icon], index) => {
                 const angle = index * (360 / skills.length) + angleOffset;
                 return (
