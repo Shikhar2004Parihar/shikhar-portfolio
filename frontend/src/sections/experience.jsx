@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { A11y, Autoplay, Keyboard } from 'swiper/modules';
+import 'swiper/css';
 import SectionHeading from '../components/SectionHeading.jsx';
 import sportsBanner from '../assets/mycanvadesigns/sportsBanner.jpeg';
 import universityGameBanner from '../assets/mycanvadesigns/univesitylevelGameBanner.jpeg';
@@ -15,16 +18,17 @@ const designTools = ['Canva', 'Adobe Photoshop', 'Figma'];
 const internshipSkills = ['HTML5', 'CSS3', 'JavaScript', 'React.js', 'Bootstrap', 'AOS library'];
 
 const designSamples = [
-  { title: 'Sports banner', src: sportsBanner },
-  { title: 'University-level game banner', src: universityGameBanner },
-  { title: 'University-level game banner, alternate', src: universityGameBannerAlt },
-  { title: 'Art event', src: artEvent },
-  { title: 'Hindi event', src: hindiEvent },
-  { title: 'Invitation card', src: invitationCard },
-  { title: 'Restaurant menu', src: restaurantMenu },
-  { title: 'Science event', src: scienceEvent },
-
+  { title: 'Sports banner', src: sportsBanner, landscape: true },
+  { title: 'University-level game banner', src: universityGameBanner, landscape: true },
+  { title: 'University-level game banner, alternate', src: universityGameBannerAlt, landscape: true },
+  { title: 'Art event', src: artEvent, landscape: true },
+  { title: 'Hindi event', src: hindiEvent, landscape: true },
+  { title: 'Invitation card', src: invitationCard, landscape: false },
+  { title: 'Restaurant menu', src: restaurantMenu, landscape: false },
+  { title: 'Science event', src: scienceEvent, landscape: true },
 ];
+
+const landscapeDesigns = designSamples.filter((design) => design.landscape);
 
 export default function Experience() {
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -125,6 +129,38 @@ export default function Experience() {
               </ul>
             </div>
 
+            <Swiper
+              className="design-inline-carousel"
+              modules={[A11y, Autoplay, Keyboard]}
+              autoplay={{ delay: 2200, disableOnInteraction: false, pauseOnMouseEnter: true }}
+              centeredSlides={false}
+              grabCursor
+              keyboard={{ enabled: true }}
+              loop
+              slidesPerView={2}
+              spaceBetween={12}
+              speed={900}
+              aria-label="Landscape design carousel"
+            >
+              {landscapeDesigns.map((design) => (
+                <SwiperSlide className="design-inline-slide" key={design.src}>
+                  <img src={design.src} alt={design.title} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+
+          <aside className="experience-stats design-stats" aria-label="Design work highlights">
+            <span className="experience-stats-label">A FEW NUMBERS</span>
+            <div className="experience-stat">
+              <strong>300<span>+</span></strong>
+              <p>custom designs</p>
+            </div>
+            <div className="experience-stat">
+              <strong>50<span>+</span></strong>
+              <p>videos edited</p>
+            </div>
+            <p className="experience-process">IDEA <span aria-hidden="true">/</span> DESIGN <span aria-hidden="true">/</span> DELIVERY</p>
             <button
               ref={watchButtonRef}
               className="experience-gallery-trigger"
@@ -136,19 +172,6 @@ export default function Experience() {
               Watch designs
               <span aria-hidden="true">&#8599;</span>
             </button>
-          </div>
-
-          <aside className="experience-stats" aria-label="Design work highlights">
-            <span className="experience-stats-label">A FEW NUMBERS</span>
-            <div className="experience-stat">
-              <strong>300<span>+</span></strong>
-              <p>custom designs</p>
-            </div>
-            <div className="experience-stat">
-              <strong>50<span>+</span></strong>
-              <p>videos edited</p>
-            </div>
-            <p className="experience-process">IDEA <span aria-hidden="true">/</span> DESIGN <span aria-hidden="true">/</span> DELIVERY</p>
           </aside>
         </div>
       </section>

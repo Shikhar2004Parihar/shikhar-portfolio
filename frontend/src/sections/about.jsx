@@ -42,7 +42,7 @@ export default function About() {
           Express.js, MongoDB, SQL, Git and GitHub.
         </p>
         <div className="about-actions">
-          <a data-aos="fade-right" data-aos-delay="100" href="shikhar-resume.pdf" className="resume-btn" download>
+          <a data-aos="fade-right" data-aos-delay="100" href="Shikhar_Parihar_Updated_Resume.pdf" className="resume-btn" download>
             DOWNLOAD RESUME
           </a>
           <a data-aos="fade-left" data-aos-delay="100" href="#projects" className="resume-btn projects-btn">

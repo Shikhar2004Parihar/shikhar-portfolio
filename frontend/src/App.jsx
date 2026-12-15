@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navigation from './components/Navigation.jsx';
 import ChatBot from './components/ChatBot.jsx';
+import ParticleIntro from './components/ParticleIntro.jsx';
+import navbarLeft from './assets/navbarLeft.svg';
+import navbarRight from './assets/navbarRight.svg';
+import benefitThird from './assets/benefitThird.svg';
+import featureShapeOne from './assets/apshofeature-shape-01 (1).svg';
+import featureShapeThree from './assets/apshofeature-shape-03 (1).svg';
 
 import About from './sections/about.jsx';
 import Skills from './sections/skills.jsx';
@@ -71,10 +77,109 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [sectionToScroll, setSectionToScroll] = useState(null);
+  const [introVisible, setIntroVisible] = useState(true);
+  const cursorGlowRef = useRef(null);
+  const scrollProgressRef = useRef(null);
 
   useEffect(() => {
     document.body.classList.toggle('light-mode', lightMode);
   }, [lightMode]);
+
+  useEffect(() => {
+    const scrollProgress = scrollProgressRef.current;
+    let animationFrame = null;
+
+    const updateScrollProgress = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0
+        ? Math.min(window.scrollY / scrollableHeight, 1)
+        : 0;
+
+      scrollProgress.style.transform = `scaleX(${progress})`;
+      scrollProgress.setAttribute('aria-valuenow', Math.round(progress * 100));
+      animationFrame = null;
+    };
+
+    const handleScroll = () => {
+      if (animationFrame === null) {
+        animationFrame = window.requestAnimationFrame(updateScrollProgress);
+      }
+    };
+
+    updateScrollProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const cursorGlow = cursorGlowRef.current;
+    const finePointer = window.matchMedia('(pointer: fine)');
+
+    if (!cursorGlow || !finePointer.matches) {
+      return undefined;
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let animationFrame = null;
+    let initialized = false;
+
+    const renderCursorGlow = () => {
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
+      cursorGlow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+
+      if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
+        animationFrame = window.requestAnimationFrame(renderCursorGlow);
+      } else {
+        animationFrame = null;
+      }
+    };
+
+    const handlePointerMove = (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+
+      if (!initialized) {
+        currentX = targetX;
+        currentY = targetY;
+        initialized = true;
+      }
+
+      cursorGlow.classList.add('is-visible');
+
+      if (animationFrame === null) {
+        animationFrame = window.requestAnimationFrame(renderCursorGlow);
+      }
+    };
+
+    const hideCursorGlow = () => cursorGlow.classList.remove('is-visible');
+
+    window.addEventListener('pointermove', handlePointerMove);
+    document.documentElement.addEventListener('mouseleave', hideCursorGlow);
+    window.addEventListener('blur', hideCursorGlow);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('mouseleave', hideCursorGlow);
+      window.removeEventListener('blur', hideCursorGlow);
+
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const animatedElements = document.querySelectorAll('.animate-on-scroll');
@@ -132,7 +237,26 @@ export default function App() {
   };
 
   return (
-    <div className="main-container">
+    <>
+      {introVisible && <ParticleIntro onComplete={() => setIntroVisible(false)} />}
+      <div className="theme-decorations" aria-hidden="true">
+        <img className="theme-decoration theme-decoration--navbar-left" src={navbarLeft} alt="" />
+        <img className="theme-decoration theme-decoration--navbar-right" src={navbarRight} alt="" />
+        <img className="theme-decoration theme-decoration--benefit" src={benefitThird} alt="" />
+        <img className="theme-decoration theme-decoration--feature-one" src={featureShapeOne} alt="" />
+        <img className="theme-decoration theme-decoration--feature-three" src={featureShapeThree} alt="" />
+      </div>
+      <div className={`main-container${introVisible ? ' main-container--intro-visible' : ''}`} aria-hidden={introVisible}>
+      <div
+        ref={scrollProgressRef}
+        className="scroll-progress"
+        role="progressbar"
+        aria-label="Page scroll progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      />
+      <div ref={cursorGlowRef} className="cursor-glow" aria-hidden="true" />
       <div className="mobile-header">
         <button
           className="sidebar-toggle"
@@ -173,6 +297,7 @@ export default function App() {
       </main>
 
       <ChatBot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} onOpen={() => setIsChatOpen(true)} />
-    </div>
+      </div>
+    </>
   );
 }
